@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>메디게이지 (MediGauge) — AI 병원 재무진단</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ════════════ 사이드바 ════════════ -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">
+      <div class="brand-icon">MG</div>
+      <span>메디게이지</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section">데이터</div>
+  <button class="nav-item active" data-panel="collect"><span>데이터 수집</span></button>
+  <button class="nav-item" data-panel="finance"><span>재무제표 조회</span></button>
+  <button class="nav-item" data-panel="compare"><span>병원 비교</span></button>
+
+  <div class="sidebar-section">AI 진단</div>
+  <button class="nav-item" data-panel="diagnose"><span>AI 재무진단</span></button>
+</nav>
+
+<!-- ════════════ 메인 ════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div id="topbar-title" class="topbar-title">데이터 수집</div>
+    <div class="topbar-right"></div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══════ 데이터 수집 ══════ -->
+    <div class="panel active" id="panel-collect">
+      <div class="alert alert-info">
+        HASPA에서 전국 병원 재무제표를 수집합니다.
+        AI 진단을 위해 <strong>여러 연도의 데이터를 수집</strong>하는 것을 권장합니다.
+      </div>
+
+      <!-- 전체 연도 일괄 수집 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">전체 일괄 수집 (2016~2024년)</div>
+          <span id="allyears-badge" class="badge badge-gray"></span>
+        </div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px">
+            HASPA에 공시된 모든 종별 재무제표를 2016~2024년 자동 수집합니다. 수백 개 병원 × 9년이며 <strong>시간이 걸립니다</strong>.
+          </p>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="allyears-btn" onclick="startAllYears()">전체 수집 시작</button>
+            <button class="btn btn-danger btn-sm" id="allyears-stop-btn" style="display:none" onclick="stopBulk()">중단</button>
+            <span id="allyears-phase" style="font-size:13px;color:var(--gray-500)"></span>
+          </div>
+          <div id="allyears-progress-wrap" style="display:none;margin-top:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span id="allyears-progress-text" style="font-size:13px;color:var(--gray-500)"></span>
+            </div>
+            <div style="background:var(--gray-200);border-radius:3px;height:6px;overflow:hidden">
+              <div id="allyears-progress-bar" style="height:100%;background:var(--primary);width:0%;transition:width .3s"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 병원 검색 -->
+      <div class="card mt-20">
+        <div class="card-header">
+          <div class="card-title">병원 검색 (HASPA 실시간)</div>
+          <span id="search-status" class="badge badge-gray"></span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">연도</label>
+              <select id="search-year" class="form-control">
+                <option value="2024">2024년</option><option value="2023">2023년</option>
+                <option value="2022">2022년</option><option value="2021">2021년</option>
+                <option value="2020">2020년</option><option value="2019">2019년</option>
+                <option value="2018">2018년</option><option value="2017">2017년</option>
+                <option value="2016">2016년</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">종별</label>
+              <select id="search-kind" class="form-control">
+                <option value="">전체</option>
+                <option value="상급종합병원">상급종합병원</option>
+                <option value="종합병원">종합병원</option>
+                <option value="병원">병원</option>
+                <option value="요양병원">요양병원</option>
+                <option value="정신병원">정신병원</option>
+                <option value="한방병원">한방병원</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1">
+              <label class="form-label">병원명 검색</label>
+              <input id="search-keyword" class="form-control" placeholder="병원명 입력...">
+            </div>
+            <div class="form-group" style="padding-top:20px">
+              <button class="btn btn-primary" onclick="searchHospitals(1)">검색</button>
+            </div>
+          </div>
+
+          <div id="bulk-progress-wrap" style="display:none;margin-top:14px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:13px;font-weight:600">다운로드 중...</span>
+              <span id="bulk-progress-text" style="font-size:13px;color:var(--gray-500)"></span>
+            </div>
+            <div style="background:var(--gray-200);border-radius:3px;height:6px;overflow:hidden">
+              <div id="bulk-progress-bar" style="height:100%;background:var(--primary);width:0%;transition:width .3s"></div>
+            </div>
+            <button class="btn btn-danger btn-sm mt-16" onclick="stopBulk()">중단</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="search-results" class="mt-20">
+        <div class="empty-state">
+          <div class="title">병원을 검색하세요</div>
+          <div class="desc">검색 후 개별 또는 전체 일괄 다운로드할 수 있습니다</div>
+        </div>
+      </div>
+      <div id="search-pagination" class="mt-20" style="display:flex;justify-content:center;gap:6px"></div>
+
+      <!-- 데이터 수집 현황 대시보드 -->
+      <div class="card mt-20">
+        <div class="card-header">
+          <div class="card-title">데이터 수집 현황</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary btn-sm" onclick="loadStats()">새로고침</button>
+            <button class="btn btn-success btn-sm" id="excel-export-btn" onclick="exportExcel()">엑셀 다운로드</button>
+          </div>
+        </div>
+        <div class="card-body" id="stats-body">
+          <div class="loading-center"><div class="spinner"></div> 로딩 중...</div>
+        </div>
+      </div>
+
+      <div class="grid-2 gap-20 mt-20" id="stats-charts-wrap" style="display:none">
+        <div class="card">
+          <div class="card-header"><div class="card-title">연도별 수집 병원수</div></div>
+          <div class="card-body" style="height:220px;position:relative"><canvas id="chart-stats-year"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">연도×종별 수집 현황</div></div>
+          <div class="card-body" style="overflow-x:auto">
+            <table class="gap-table" id="stats-cross-table" style="font-size:12px"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header">
+          <div class="card-title">수집된 병원 목록</div>
+          <span id="collected-count" class="badge badge-purple">0개</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>병원명</th><th>종별</th><th>시도</th><th>병상수</th></tr></thead>
+            <tbody id="collected-list"><tr><td colspan="4" class="loading-center"><div class="spinner"></div> 로딩 중...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ 재무제표 조회 ══════ -->
+    <div class="panel" id="panel-finance">
+      <div class="card">
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">병원 검색</label>
+              <input type="text" id="finance-hosp-search" class="form-control" placeholder="병원명 입력하거나 클릭하여 선택..." autocomplete="off"
+                onfocus="hospSearchFocus('finance')" oninput="hospSearchInput('finance',this.value)" onkeydown="hospSearchKey('finance',event)">
+              <input type="hidden" id="finance-hosp-select">
+            </div>
+            <div class="form-group">
+              <label class="form-label">연도</label>
+              <select id="finance-year-select" class="form-control" onchange="loadFinanceData()">
+                <option value="">연도 선택...</option>
+              </select>
+            </div>
+            <div class="form-group" style="padding-top:20px">
+              <div class="tab-group">
+                <button class="tab-btn fin-tab active" data-tab="bs">재무상태표</button>
+                <button class="tab-btn fin-tab" data-tab="is">손익계산서</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fin-panel-bs" class="mt-20">
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="stat-card">
+            <div class="stat-icon blue">A</div>
+            <div><div class="stat-label">자산총계</div><div class="stat-value" style="font-size:16px" id="bs-stat-assets">-</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--gray-100);color:var(--danger)">L</div>
+            <div>
+              <div class="stat-label">부채총계</div>
+              <div class="stat-value" style="font-size:16px" id="bs-stat-liab">-</div>
+              <div class="stat-sub">부채비율: <strong id="bs-stat-ratio">-</strong></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">E</div>
+            <div><div class="stat-label">자본총계</div><div class="stat-value" style="font-size:16px" id="bs-stat-equity">-</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">재무상태표</div><span class="badge badge-gray">단위: 원</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:110px">계정코드</th><th>계정과목</th><th style="text-align:right;width:200px">당기</th><th style="text-align:right;width:200px">전기</th></tr></thead>
+              <tbody id="fin-bs-tbody"><tr><td colspan="4"><div class="empty-state"><div class="title">병원과 연도를 선택하세요</div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="fin-panel-is" class="mt-20" style="display:none">
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="stat-card">
+            <div class="stat-icon green">R</div>
+            <div><div class="stat-label">의료수익</div><div class="stat-value" style="font-size:16px" id="is-stat-revenue">-</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:var(--gray-100);color:var(--danger)">C</div>
+            <div><div class="stat-label">의료비용</div><div class="stat-value" style="font-size:16px" id="is-stat-expense">-</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">N</div>
+            <div><div class="stat-label">당기순이익</div><div class="stat-value" style="font-size:16px" id="is-stat-net">-</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">손익계산서</div><span class="badge badge-gray">단위: 원</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:110px">계정코드</th><th>계정과목</th><th style="text-align:right;width:200px">당기</th><th style="text-align:right;width:200px">전기</th></tr></thead>
+              <tbody id="fin-is-tbody"><tr><td colspan="4"><div class="empty-state"><div class="title">병원과 연도를 선택하세요</div></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ 병원 비교 ══════ -->
+    <div class="panel" id="panel-compare">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-body" style="padding:12px 20px">
+          <div class="tab-group">
+            <button class="tab-btn cmp-mode-tab active" data-mode="hosp" onclick="switchCompareMode('hosp')">병원 간 비교</button>
+            <button class="tab-btn cmp-mode-tab" data-mode="year" onclick="switchCompareMode('year')">연도 간 비교</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cmp-hosp-setup" class="card">
+        <div class="card-header">
+          <div class="card-title">병원 간 비교</div>
+          <span class="badge badge-gray" id="compare-count">0</span>개 선택
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">병원 검색 (최대 5개)</label>
+              <input type="text" id="compare-hosp-search" class="form-control" placeholder="병원명 입력하거나 클릭하여 선택..." autocomplete="off"
+                onfocus="hospSearchFocus('compare')" oninput="hospSearchInput('compare',this.value)" onkeydown="hospSearchKey('compare',event)">
+              <input type="hidden" id="compare-hosp-select">
+            </div>
+            <div class="form-group" style="padding-top:20px"><button class="btn btn-secondary" onclick="addCompareHosp()">+ 추가</button></div>
+            <div class="form-group">
+              <label class="form-label">연도</label>
+              <select id="compare-year" class="form-control">
+                <option value="2024">2024년</option><option value="2023">2023년</option>
+                <option value="2022">2022년</option><option value="2021">2021년</option>
+                <option value="2020">2020년</option><option value="2019">2019년</option>
+                <option value="2018">2018년</option><option value="2017">2017년</option>
+                <option value="2016">2016년</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">재무제표</label>
+              <div class="tab-group">
+                <button class="tab-btn cmp-tab active" data-tab="bs">재무상태표</button>
+                <button class="tab-btn cmp-tab" data-tab="is">손익계산서</button>
+              </div>
+            </div>
+            <div class="form-group" style="padding-top:20px"><button class="btn btn-primary" onclick="runCompare()">비교</button></div>
+          </div>
+          <div id="compare-tags" class="compare-tags-wrap"></div>
+        </div>
+      </div>
+
+      <div id="cmp-year-setup" class="card" style="display:none">
+        <div class="card-header">
+          <div class="card-title">연도 간 비교</div>
+          <span class="badge badge-gray">같은 병원, 다른 연도</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">병원 검색</label>
+              <input type="text" id="yr-hosp-search" class="form-control" placeholder="병원명 입력하거나 클릭하여 선택..." autocomplete="off"
+                onfocus="hospSearchFocus('yr')" oninput="hospSearchInput('yr',this.value)" onkeydown="hospSearchKey('yr',event)">
+              <input type="hidden" id="yr-hosp-select">
+            </div>
+            <div class="form-group">
+              <label class="form-label">재무제표</label>
+              <div class="tab-group">
+                <button class="tab-btn yr-tab active" data-tab="bs">재무상태표</button>
+                <button class="tab-btn yr-tab" data-tab="is">손익계산서</button>
+              </div>
+            </div>
+            <div class="form-group" style="padding-top:20px"><button class="btn btn-primary" onclick="runYearCompare()">비교</button></div>
+          </div>
+          <div class="form-group mt-16">
+            <label class="form-label">연도 선택 (최소 2개)</label>
+            <div id="yr-checkboxes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2016"> 2016년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2017"> 2017년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2018"> 2018년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2019"> 2019년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2020" checked> 2020년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2021" checked> 2021년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2022" checked> 2022년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2023" checked> 2023년</label>
+              <label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" class="yr-cb" value="2024" checked> 2024년</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-20" id="cmp-chart-card">
+        <div class="card-header"><div class="card-title">주요 항목 차트</div><span class="badge badge-gray">억원 단위</span></div>
+        <div class="card-body"><div class="chart-container"><canvas id="compare-chart"></canvas></div></div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-header"><div class="card-title" id="cmp-table-title">계정과목 상세 비교</div><span class="badge badge-gray">단위: 원</span></div>
+        <div id="compare-table-wrap">
+          <div class="empty-state"><div class="title">설정 후 비교를 실행하세요</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ AI 재무진단 (메디게이지 차별점) ══════ -->
+    <div class="panel" id="panel-diagnose">
+      <div class="alert alert-info">
+        회계 지식으로 정리한 13개 핵심 재무비율을 <strong>상급종합병원 중앙값 · 과거 승격그룹 T-1 · 과거 탈락그룹 T-1</strong> 3중 기준과 비교하고,
+        그 결과를 생성형 AI(Gemini)에게 그대로 프롬프트로 전달해 원인 해석과 개선 처방을 받습니다. 별도의 ML 모델 학습은 필요 없습니다.
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label class="form-label">병원 검색</label>
+              <input type="text" id="diag-hosp-search" class="form-control" placeholder="병원명 입력하거나 클릭하여 선택..." autocomplete="off"
+                oninput="onDiagSearch(this.value)" onfocus="onDiagFocus()" onkeydown="onDiagKey(event)">
+              <input type="hidden" id="diag-hosp-select">
+            </div>
+            <div class="form-group">
+              <label class="form-label">분석 연도</label>
+              <select id="diag-year" class="form-control">
+                <option value="2024">2024년</option><option value="2023">2023년</option>
+                <option value="2022">2022년</option><option value="2021">2021년</option>
+                <option value="2020">2020년</option><option value="2019">2019년</option>
+                <option value="2018">2018년</option><option value="2017">2017년</option>
+                <option value="2016">2016년</option>
+              </select>
+            </div>
+            <div class="form-group" style="padding-top:20px">
+              <button class="btn btn-primary" onclick="runDiagAnalysis()">비율·Gap 분석</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="diagnose-results" class="mt-20">
+        <div class="empty-state">
+          <div class="title">병원을 검색하고 분석을 실행하세요</div>
+          <div class="desc">미수집 연도는 HASPA에서 자동으로 가져옵니다</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ════════════ 병원 다운로드 모달 ════════════ -->
+<div id="hosp-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:8px;width:460px;max-width:95vw;border:1px solid var(--gray-200);overflow:hidden">
+    <div style="padding:20px 24px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div style="font-size:17px;font-weight:800" id="modal-hosp-name"></div>
+        <button onclick="closeModal()" style="border:none;background:none;font-size:22px;cursor:pointer;color:#64748b">×</button>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:16px" id="modal-hosp-meta"></div>
+      <div class="divider"></div>
+      <div style="padding:16px 0">
+        <div class="form-group">
+          <label class="form-label">다운로드 연도</label>
+          <select id="modal-year" class="form-control">
+            <option value="2024">2024년</option><option value="2023">2023년</option>
+            <option value="2022">2022년</option><option value="2021">2021년</option>
+            <option value="2020">2020년</option><option value="2019">2019년</option>
+            <option value="2018">2018년</option><option value="2017">2017년</option>
+            <option value="2016">2016년</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 24px;background:#f8fafc;border-top:1px solid var(--gray-200);display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+      <button id="modal-download-btn" class="btn btn-primary" onclick="downloadFromModal()">다운로드</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<div id="diag-hosp-dropdown" style="display:none;position:fixed;background:#fff;border:1px solid var(--gray-200);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:9999;max-height:260px;overflow-y:auto"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

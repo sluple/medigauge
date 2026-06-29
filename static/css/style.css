@@ -1,0 +1,607 @@
+/* ════════════════════════════════════════════
+   병원 재무제표 분석 시스템 - 스타일시트
+   ════════════════════════════════════════════ */
+
+:root {
+  --primary:    #2563eb;
+  --primary-dk: #1d4ed8;
+  --sidebar-bg: #0f172a;
+  --sidebar-w:  260px;
+  --accent:     #38bdf8;
+  --success:    #22c55e;
+  --warning:    #f59e0b;
+  --danger:     #ef4444;
+  --gray-50:    #f8fafc;
+  --gray-100:   #f1f5f9;
+  --gray-200:   #e2e8f0;
+  --gray-300:   #cbd5e1;
+  --gray-500:   #64748b;
+  --gray-700:   #334155;
+  --gray-900:   #0f172a;
+  --radius:     6px;
+  --shadow:     none;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Pretendard', 'Noto Sans KR', -apple-system, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── 사이드바 ──────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sidebar-logo .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.3px;
+}
+.sidebar-logo .brand-icon {
+  width: 32px; height: 32px;
+  background: var(--primary);
+  border-radius: 4px;
+  display: grid; place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sidebar-section {
+  padding: 16px 12px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gray-500);
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 2px 8px;
+  border-radius: var(--radius);
+  color: rgba(255,255,255,.65);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  border: none;
+  background: transparent;
+  width: calc(100% - 16px);
+  text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+.nav-item.active { background: var(--primary); color: #fff; }
+.nav-item .icon { font-size: 14px; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+
+/* ── 메인 콘텐츠 ───────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+}
+
+/* ── 패널 ──────────────────────────────────── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── 카드 ──────────────────────────────────── */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.card-body { padding: 20px; }
+
+/* ── 그리드 ────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.gap-20 { gap: 20px; }
+.mt-20 { margin-top: 20px; }
+.mt-16 { margin-top: 16px; }
+
+/* ── 통계 카드 ─────────────────────────────── */
+.stat-card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.stat-icon {
+  width: 36px; height: 36px;
+  border-radius: 4px;
+  display: grid; place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--gray-500);
+  background: var(--gray-100);
+}
+.stat-icon.blue   { background: var(--gray-100); color: var(--primary); }
+.stat-icon.green  { background: var(--gray-100); color: var(--success); }
+.stat-icon.yellow { background: var(--gray-100); color: var(--warning); }
+.stat-label { font-size: 12px; color: var(--gray-500); margin-bottom: 4px; }
+.stat-value { font-size: 20px; font-weight: 800; color: var(--gray-900); }
+.stat-sub   { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+/* ── 폼 요소 ───────────────────────────────── */
+.form-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+.form-control {
+  padding: 8px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  font-size: 13.5px;
+  color: var(--gray-900);
+  background: #fff;
+  transition: border-color .15s;
+  outline: none;
+}
+.form-control:focus { border-color: var(--primary); }
+.form-control-sm { padding: 7px 10px; font-size: 13px; }
+
+/* ── 버튼 ──────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-primary   { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dk); }
+.btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-success   { background: var(--success); color: #fff; }
+.btn-danger    { background: var(--danger); color: #fff; }
+.btn-outline   { background: transparent; border: 1px solid var(--gray-200); color: var(--gray-700); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn:disabled  { opacity: .5; cursor: not-allowed; }
+
+/* ── 테이블 ────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+thead th {
+  background: var(--gray-50);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--gray-200);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-900);
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--gray-50); }
+
+.amount-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.positive { color: var(--success); font-weight: 600; }
+.negative { color: var(--danger); font-weight: 600; }
+
+/* ── 섹션 해설 박스 ─────────────────────────── */
+.section-desc {
+  font-size: 13px;
+  color: var(--gray-600);
+  line-height: 1.7;
+  padding: 10px 14px;
+  background: var(--gray-50);
+  border-left: 3px solid var(--gray-300);
+  border-radius: 0 6px 6px 0;
+  margin: 0 0 14px 0;
+}
+
+/* ── 배지 ──────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-blue   { background: #dbeafe; color: #1d4ed8; }
+.badge-green  { background: #dcfce7; color: #15803d; }
+.badge-gray   { background: var(--gray-100); color: var(--gray-500); }
+.badge-yellow { background: #fef9c3; color: #92400e; }
+
+/* ── 구분선 ────────────────────────────────── */
+.divider { height: 1px; background: var(--gray-100); margin: 12px 0; }
+
+/* ── 병원 검색 결과 카드 ────────────────────── */
+.hosp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.hosp-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.hosp-card:hover { border-color: var(--primary); }
+.hosp-card.selected {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+.hosp-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.hosp-meta { font-size: 12px; color: var(--gray-500); }
+
+/* ── 탭 ────────────────────────────────────── */
+.tab-group {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.tab-btn {
+  flex: 1;
+  padding: 7px 16px;
+  border: none;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: all .15s;
+  border-right: 1px solid var(--gray-200);
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ── 알림 ──────────────────────────────────── */
+.alert {
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+.alert-info    { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+.alert-warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+.alert-success { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+.alert-error   { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+/* ── 로딩 ──────────────────────────────────── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--gray-200);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  color: var(--gray-500);
+  font-size: 14px;
+}
+
+/* ── 진단 병원 검색 드롭다운 ────────────────── */
+.diag-search-item {
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.diag-search-item:last-child { border-bottom: none; }
+.diag-search-item:hover,
+.diag-search-item.diag-search-active { background: var(--gray-50); }
+
+/* ── 빈 상태 ───────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-500);
+}
+.empty-state .icon { font-size: 32px; margin-bottom: 12px; color: var(--gray-300); }
+.empty-state .title { font-size: 15px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; }
+.empty-state .desc  { font-size: 13px; }
+
+/* ── 비교 테이블 ───────────────────────────── */
+.compare-table thead th:not(:first-child) { text-align: right; }
+.compare-table td:not(:first-child) { text-align: right; }
+
+/* 고유 계정과목 행 */
+.row-partial td:nth-child(2) { color: var(--gray-700); }
+.cell-missing { color: var(--gray-400) !important; }
+
+/* 고유 계정과목 뱃지 */
+.unique-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: default;
+}
+.unique-sole    { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.unique-partial { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+
+/* ── 차트 컨테이너 ─────────────────────────── */
+.chart-container { position: relative; height: 300px; }
+
+/* ── 반응형 ────────────────────────────────── */
+@media (max-width: 900px) {
+  .sidebar { width: 60px; }
+  .sidebar .nav-item span,
+  .sidebar .sidebar-section,
+  .sidebar-logo .brand span { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── 스크롤바 ──────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 99px; }
+
+/* ── 토스트 ────────────────────────────────── */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9999;
+}
+.toast {
+  background: var(--gray-900);
+  color: #fff;
+  padding: 11px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  animation: slideIn .2s ease;
+  max-width: 320px;
+}
+.toast.success { background: var(--success); }
+.toast.error   { background: var(--danger); }
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);   opacity: 1; }
+}
+
+/* ── 비교 병원 태그 ────────────────────────── */
+.compare-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.compare-tag .remove {
+  cursor: pointer;
+  color: var(--gray-500);
+  font-size: 14px;
+  line-height: 1;
+}
+.compare-tag .remove:hover { color: var(--danger); }
+
+.compare-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* ── 재무제표 헤더 섹션 ────────────────────── */
+.section-header {
+  background: var(--primary);
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+/* ════════════════════════════════════════════
+   AI 분석 시스템 추가 스타일
+   ════════════════════════════════════════════ */
+
+/* 사이드바 브랜드 색상 변경 (보라색 계열로 구분) */
+:root {
+  --primary:    #7c3aed;
+  --primary-dk: #6d28d9;
+}
+
+/* 상태 뱃지 */
+.badge-red    { background: #fee2e2; color: #991b1b; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-orange { background: #fff7ed; color: #c2410c; }
+
+/* 지표 상태 색상 */
+.status-safe    { color: #16a34a; font-weight: 700; }
+.status-warning { color: #d97706; font-weight: 700; }
+.status-danger  { color: #dc2626; font-weight: 700; }
+.status-unknown { color: var(--gray-500); }
+
+/* SHAP 바 차트 */
+.shap-bar-wrap { display: flex; flex-direction: column; gap: 10px; }
+.shap-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.shap-label { width: 140px; flex-shrink: 0; color: var(--gray-700); font-size: 12px; }
+.shap-bar-bg { flex: 1; height: 14px; background: var(--gray-100); border-radius: 4px; overflow: hidden; position: relative; }
+.shap-bar { height: 100%; border-radius: 4px; transition: width .5s; }
+.shap-bar.negative { background: #dc2626; margin-left: auto; }
+.shap-bar.positive { background: #16a34a; }
+.shap-val { width: 60px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Gap 분석 테이블 */
+.gap-table th, .gap-table td { padding: 10px 14px; font-size: 13px; }
+.gap-table .col-indicator { font-weight: 600; }
+.gap-val { font-variant-numeric: tabular-nums; }
+
+/* 처방 리포트 */
+.report-box {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  color: var(--gray-900);
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+/* 학습 진행 단계 */
+.step-list { display: flex; flex-direction: column; gap: 12px; }
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  background: #fff;
+  font-size: 13.5px;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--gray-500);
+  display: grid; place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.step-item.done .step-num   { background: #dcfce7; color: #16a34a; }
+.step-item.active .step-num { background: var(--primary); color: #fff; }
+.step-item.done   { border-color: #bbf7d0; }
+.step-item.active { border-color: var(--primary); }
+
+/* 피처 중요도 바 */
+.fi-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.fi-label { width: 160px; font-size: 12px; color: var(--gray-700); flex-shrink: 0; }
+.fi-bar-bg { flex: 1; height: 12px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+.fi-bar { height: 100%; background: var(--primary); border-radius: 4px; transition: width .6s; }
+.fi-pct { width: 45px; text-align: right; font-size: 12px; color: var(--gray-500); }
+
+/* ════════════════════════════════════════════
+   AI 진단 — 후속 질문 채팅 (메디게이지 전용)
+   ════════════════════════════════════════════ */
+.chat-log { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 360px; overflow-y: auto; }
+.chat-msg { padding: 9px 13px; border-radius: 8px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+.chat-msg.user { background: #ede9fe; color: var(--gray-900); align-self: flex-end; max-width: 80%; }
+.chat-msg.assistant { background: var(--gray-50); border: 1px solid var(--gray-200); }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input { flex: 1; }
