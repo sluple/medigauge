@@ -612,6 +612,7 @@ document.querySelectorAll(".fin-tab").forEach(btn => {
 // ════════════════════════════════════════════════════════════════════
 let _compareSelected = [];
 let _compareChart    = null;
+let _yrChart         = null;
 let _cmpMode         = "hosp";
 const CHART_COLORS   = ["#2563eb", "#16a34a", "#dc2626", "#d97706", "#7c3aed"];
 
@@ -622,6 +623,7 @@ function switchCompareMode(mode) {
   document.getElementById("cmp-hosp-setup").style.display = mode === "hosp" ? "" : "none";
   document.getElementById("cmp-year-setup").style.display = mode === "year" ? "" : "none";
   document.getElementById("cmp-chart-card").style.display = mode === "hosp" ? "" : "none";
+  document.getElementById("yr-chart-card").style.display  = "none";
   document.getElementById("compare-table-wrap").innerHTML = `<div class="empty-state"><div class="title">설정 후 비교를 실행하세요</div></div>`;
 }
 
@@ -754,9 +756,69 @@ async function runYearCompare() {
     const { rows, years: sortedYears } = await api(`/api/compare/years/${ep}?${qStr}`);
     const columns = sortedYears.map(y => ({ key: y, label: y + "년" }));
     renderCompareTable(rows, columns);
+    renderYearCompareChart(rows, sortedYears, type);
   } catch (e) {
     document.getElementById("compare-table-wrap").innerHTML = `<div class="alert alert-error">${e.message}</div>`;
   }
+}
+
+function renderYearCompareChart(rows, sortedYears, type) {
+  const card = document.getElementById("yr-chart-card");
+  card.style.display = "";
+
+  const KEY_CODES = type === "bs"
+    ? ["10000000", "20000000", "30000000"]
+    : ["60100000", "60200000", "62000000"];
+
+  const itemMap = new Map();
+  for (const r of rows) {
+    if (!itemMap.has(r.item_code)) itemMap.set(r.item_code, { name: r.item_name, byYear: {} });
+    itemMap.get(r.item_code).byYear[String(r.year)] = r.amount;
+  }
+
+  const validCodes = KEY_CODES.filter(c => itemMap.has(c));
+  const datasets = validCodes.map((c, i) => {
+    const item = itemMap.get(c);
+    return {
+      label: item.name,
+      data: sortedYears.map(y => {
+        const v = item.byYear[String(y)];
+        return v != null ? Math.round(v / 1e8) : null;
+      }),
+      borderColor: CHART_COLORS[i],
+      backgroundColor: CHART_COLORS[i] + "22",
+      tension: 0.35,
+      fill: false,
+      pointRadius: 5,
+      pointHoverRadius: 7,
+      borderWidth: 2.5,
+      spanGaps: true,
+    };
+  });
+
+  const canvas = document.getElementById("yr-compare-chart");
+  if (_yrChart) _yrChart.destroy();
+  _yrChart = new Chart(canvas.getContext("2d"), {
+    type: "line",
+    data: { labels: sortedYears.map(y => y + "년"), datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top" },
+        tooltip: {
+          callbacks: {
+            label: c => `${c.dataset.label}: ${c.parsed.y != null ? c.parsed.y.toLocaleString("ko-KR") + "억원" : "데이터 없음"}`,
+          },
+        },
+      },
+      scales: {
+        y: { ticks: { callback: v => v.toLocaleString("ko-KR") + "억" }, grid: { color: "#f1f5f9" } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
 }
 
 document.querySelectorAll(".yr-tab").forEach(btn => {
